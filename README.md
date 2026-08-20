@@ -196,3 +196,8 @@ screenshots of model working
 <img width="1911" height="868" alt="Screenshot 2026-08-20 141215" src="https://github.com/user-attachments/assets/770b74fc-a048-44ca-9fca-973bb51df59f" />
 
 <img width="1082" height="870" alt="image" src="https://github.com/user-attachments/assets/ddba5e89-225e-4b10-870a-11678a6b8ff2" />
+
+
+CERTICATE OF PARTICIPATION
+<img width="3391" height="1787" alt="tenzorx hackathon participate certificate" src="https://github.com/user-attachments/assets/5347af47-e0b2-4b0c-a658-892e8a88f49d" />
+
