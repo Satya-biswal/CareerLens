@@ -1,5 +1,5 @@
 # 🎓 CareerLens AI — Placement Intelligence Platform
-
+#Hackathon from tenzorx
 An end-to-end AI-powered web application that predicts student placement timelines, estimates starting salaries, and generates explainable risk assessments for education loan lenders — powered by **LightGBM**, **SHAP**, and **Google Gemini AI**.
 
 ---
@@ -191,3 +191,8 @@ This system addresses **Placement Risk Modeling for Education Loan Borrowers**:
    ```
 
 **To add Optuna hyperparameter tuning:** The `objective_clf` and `objective_reg` functions from the notebook can replace the fixed params in `train_models()`.
+
+screenshots of model working 
+<img width="1911" height="868" alt="Screenshot 2026-08-20 141215" src="https://github.com/user-attachments/assets/770b74fc-a048-44ca-9fca-973bb51df59f" />
+
+<img width="1082" height="870" alt="image" src="https://github.com/user-attachments/assets/ddba5e89-225e-4b10-870a-11678a6b8ff2" />
