@@ -1,5 +1,5 @@
-# 🎓 CareerLens AI — Placement Intelligence Platform
-#Hackathon from tenzorx
+# 🎓 CareerLens AI — Placement Intelligence Platform( Tenzorx 2026 National Hackathon)
+
 An end-to-end AI-powered web application that predicts student placement timelines, estimates starting salaries, and generates explainable risk assessments for education loan lenders — powered by **LightGBM**, **SHAP**, and **Google Gemini AI**.
 
 ---
