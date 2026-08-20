@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerLens AI — Placement Intelligence & Loan Risk Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: radial-gradient(circle at 10% 20%, #0f172a 0%, #090d16 100%); color: #f1f5f9; min-height: 100vh; }
+    .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .glass-card-accent { background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(16px); border: 1px solid rgba(99, 102, 241, 0.25); }
+    input, select { background-color: rgba(15, 23, 42, 0.8) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; color: #f8fafc !important; }
+    input:focus, select:focus { border-color: #6366f1 !important; outline: none; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2); }
+  </style>
+</head>
+<body class="p-4 md:p-6 lg:p-8">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <header class="glass-card rounded-2xl p-5 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl border-b border-indigo-500/20">
+      <div class="flex items-center space-x-4">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/30 text-white text-2xl">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-2xl font-bold tracking-tight text-white">CareerLens <span class="text-indigo-400">AI</span></h1>
+            <span class="text-xs bg-indigo-500/20 text-indigo-300 font-semibold px-2 py-0.5 rounded-full border border-indigo-500/30">v2.0 ML+SHAP</span>
+          </div>
+          <p class="text-xs text-slate-400">Placement Timeline, Salary Estimation & Education Loan Risk Intelligence</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <select id="presetSelect" onchange="loadPreset(this.value)" class="text-xs font-medium py-2 px-3 rounded-lg cursor-pointer bg-slate-800 text-slate-200 border border-slate-700 hover:border-indigo-500 transition">
+          <option value="">⚡ Load Preset Profile...</option>
+          <option value="top_tier">⭐ Top Tech Candidate (Tier 1 CS)</option>
+          <option value="balanced">⚡ Balanced Engineering Student (Tier 2)</option>
+          <option value="management">💼 Management / BFSI Candidate</option>
+          <option value="high_risk">⚠️ High Risk Loan Applicant (Tier 3)</option>
+        </select>
+        <div id="statusBadge" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="statusText">Groq AI Active</span>
+        </div>
+        <button onclick="openApiKeyModal()" class="flex items-center space-x-2 text-xs font-medium py-2 px-3.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 transition">
+          <i class="fa-solid fa-bolt text-amber-400"></i>
+          <span>Groq API Key</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 space-y-5">
+        <form id="studentForm" onsubmit="handlePredict(event)" class="glass-card rounded-2xl p-6 shadow-xl space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-indigo-400"></i> Student & Institute Profile
+            </h2>
+            <span class="text-xs text-slate-400">26 Multimodal Features</span>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-xs font-semibold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-book-open"></i> Academic Background
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Course Type</label>
+                <select id="course_type" class="w-full text-xs rounded-lg p-2">
+                  <option value="Engineering" selected>Engineering</option>
+                  <option value="Management">Management</option>
+                  <option value="Commerce">Commerce</option>
+                  <option value="Science">Science</option>
+                  <option value="Arts">Arts</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Specialization</label>
+                <select id="specialization" class="w-full text-xs rounded-lg p-2">
+                  <option value="Computer Science" selected>Computer Science</option>
+                  <option value="Data Science / AI">Data Science / AI</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Mechanical">Mechanical</option>
+                  <option value="Finance">Finance</option>
+                  <option value="Marketing">Marketing</option>
+                  <option value="Core Engineering">Core Engineering</option>
+                  <option value="General">General</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">CGPA (0 - 10)</label>
+                <input type="number" id="cgpa" step="0.1" min="0" max="10" value="8.4" required class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Active Backlogs</label>
+                <input type="number" id="backlogs" min="0" max="10" value="0" required class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Year of Study</label>
+                <select id="year_of_study" class="w-full text-xs rounded-lg p-2">
+                  <option value="3">3rd Year</option>
+                  <option value="4" selected>4th Year</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Age & Gender</label>
+                <div class="grid grid-cols-2 gap-1">
+                  <input type="number" id="age" min="18" max="35" value="22" class="text-xs rounded-lg p-2">
+                  <select id="gender" class="text-xs rounded-lg p-2">
+                    <option value="Male" selected>Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <h3 class="text-xs font-semibold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-laptop-code"></i> Skills, Projects & Internships
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Internship (Months)</label>
+                <input type="number" id="internship_months" min="0" max="24" value="4" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Internship Rating (1-5)</label>
+                <input type="number" id="internship_performance" min="1" max="5" value="4" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Skill Certifications</label>
+                <input type="number" id="skill_certifications" min="0" max="15" value="3" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Applied Projects</label>
+                <input type="number" id="projects" min="0" max="20" value="4" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs text-slate-300 mb-1">Extracurricular Score (1 - 10)</label>
+                <input type="number" id="extracurricular_score" min="1" max="10" value="7" class="w-full text-xs rounded-lg p-2">
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <h3 class="text-xs font-semibold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-building-columns"></i> Institute Ecosystem
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Institute Tier</label>
+                <select id="institute_tier" class="w-full text-xs rounded-lg p-2">
+                  <option value="Tier1" selected>Tier 1 (IIT / NIT / Top B-School)</option>
+                  <option value="Tier2">Tier 2 (State Govt / Accredited)</option>
+                  <option value="Tier3">Tier 3 (Regional / Private)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Hist. Placement Rate (%)</label>
+                <input type="number" id="historical_placement_rate" min="0" max="100" value="88" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Avg Salary (LPA)</label>
+                <input type="number" id="institute_avg_salary" step="0.1" min="1" max="50" value="11.5" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Placement Cell Act. (1-10)</label>
+                <input type="number" id="placement_cell_activity" min="1" max="10" value="8" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs text-slate-300 mb-1">Recruiter Participation Count</label>
+                <input type="number" id="recruiter_participation" min="0" max="500" value="95" class="w-full text-xs rounded-lg p-2">
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <h3 class="text-xs font-semibold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-chart-line"></i> Market & Real-Time Signals
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Target Sector</label>
+                <select id="target_sector" class="w-full text-xs rounded-lg p-2">
+                  <option value="IT" selected>IT & Tech</option>
+                  <option value="BFSI">BFSI & Fintech</option>
+                  <option value="Healthcare">Healthcare</option>
+                  <option value="Manufacturing">Manufacturing</option>
+                  <option value="Consulting">Consulting</option>
+                  <option value="Core Engineering">Core Engineering</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Job Demand Index (1-100)</label>
+                <input type="number" id="job_demand_index" min="1" max="100" value="85" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Region Job Density (1-100)</label>
+                <input type="number" id="region_job_density" min="1" max="100" value="80" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Macroeconomic Index (1-100)</label>
+                <input type="number" id="macroeconomic_index" min="1" max="100" value="78" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Interview Pipeline</label>
+                <input type="number" id="interview_pipeline" min="0" max="20" value="3" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Mock Interviews Done</label>
+                <input type="number" id="mock_interviews" min="0" max="20" value="4" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Job Portal Activity (1-10)</label>
+                <input type="number" id="job_portal_activity" min="1" max="10" value="8" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Aptitude Score (%)</label>
+                <input type="number" id="aptitude_test_score" min="0" max="100" value="88" class="w-full text-xs rounded-lg p-2">
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs text-slate-300 mb-1">Resume Updates</label>
+                <input type="number" id="resume_updates" min="0" max="20" value="4" class="w-full text-xs rounded-lg p-2">
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" id="submitBtn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition duration-200">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Generate AI Placement & Risk Assessment</span>
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="lg:col-span-7 space-y-6">
+        <div id="welcomePlaceholder" class="glass-card rounded-2xl p-12 text-center flex flex-col items-center justify-center min-h-[550px] space-y-4">
+          <div class="w-20 h-20 rounded-full bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-3xl">
+            <i class="fa-solid fa-chart-pie animate-pulse"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white">Ready for AI Evaluation</h3>
+          <p class="text-sm text-slate-400 max-w-md">
+            Fill in the parameters or pick a preset, then click <strong>Generate AI Placement & Risk Assessment</strong> to compute ML placement predictions, salary estimates, SHAP attributions, and loan risk alerts.
+          </p>
+          <div class="flex gap-2 pt-2">
+            <button onclick="loadPreset('top_tier'); handlePredict(new Event('submit'))" class="text-xs px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700">
+              🚀 Try Sample Profile
+            </button>
+          </div>
+        </div>
+
+        <div id="resultsContainer" class="hidden space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="glass-card-accent rounded-2xl p-5 relative overflow-hidden">
+              <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
+                <span>Placement Timeline</span>
+                <i class="fa-solid fa-clock text-indigo-400"></i>
+              </div>
+              <div id="resTimeline" class="text-xl font-extrabold text-white">--</div>
+              <div id="resTimelineProb" class="text-xs text-indigo-300 mt-1 font-medium">Confidence: --%</div>
+            </div>
+
+            <div class="glass-card-accent rounded-2xl p-5 relative overflow-hidden">
+              <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
+                <span>Expected Salary</span>
+                <i class="fa-solid fa-indian-rupee-sign text-emerald-400"></i>
+              </div>
+              <div id="resSalary" class="text-2xl font-extrabold text-emerald-400">--</div>
+              <div id="resSalaryRange" class="text-xs text-slate-400 mt-1">Range: --</div>
+            </div>
+
+            <div class="glass-card-accent rounded-2xl p-5 relative overflow-hidden">
+              <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
+                <span>Loan Placement Risk</span>
+                <i class="fa-solid fa-shield-halved text-amber-400"></i>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span id="resRiskBadge" class="text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                  LOW RISK
+                </span>
+              </div>
+              <div id="resRiskScore" class="text-xs text-slate-400 mt-1">Delay Prob: --%</div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 space-y-4 shadow-xl border-l-4 border-l-indigo-500">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400 text-sm">
+                  <i class="fa-solid fa-brain"></i>
+                </div>
+                <h3 class="text-sm font-bold text-white">AI Executive Analysis</h3>
+              </div>
+              <span id="resEngineBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-indigo-300 font-semibold border border-indigo-500/30">
+                Groq AI
+              </span>
+            </div>
+
+            <p id="resSummary" class="text-xs md:text-sm text-slate-300 leading-relaxed bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+              --
+            </p>
+
+            <div id="resLenderBox" class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs space-y-1">
+              <div class="font-bold flex items-center gap-1.5 text-amber-300">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Lender Credit & Repayment Advisory:</span>
+              </div>
+              <p id="resLenderAlert" class="text-slate-300 pl-5">
+                --
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <div class="bg-slate-900/40 p-4 rounded-xl border border-emerald-500/20 space-y-2">
+                <h4 class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-check"></i> Key Strengths
+                </h4>
+                <ul id="resStrengths" class="text-xs text-slate-300 space-y-1.5 list-disc pl-4"></ul>
+              </div>
+
+              <div class="bg-slate-900/40 p-4 rounded-xl border border-rose-500/20 space-y-2">
+                <h4 class="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-exclamation"></i> Risk Factors
+                </h4>
+                <ul id="resConcerns" class="text-xs text-slate-300 space-y-1.5 list-disc pl-4"></ul>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2">
+              <h4 class="text-xs font-bold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-list-check"></i> Actionable Improvement Roadmap
+              </h4>
+              <div id="resRecommendations" class="grid grid-cols-1 gap-2"></div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 shadow-xl space-y-4">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-chart-column text-indigo-400"></i> Placement Timeline Probability Distribution
+            </h3>
+            <div id="probBarsContainer" class="space-y-3"></div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-dna text-cyan-400"></i> SHAP Feature Impact (Explainable AI)
+              </h3>
+              <span class="text-xs text-slate-400">Top 10 Feature Drivers</span>
+            </div>
+            <div class="h-64 relative">
+              <canvas id="shapChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="apiKeyModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-indigo-500/30">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-bolt text-amber-400"></i> Configure Groq API Key
+        </h3>
+        <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300">
+        Enter your Groq API key to power real-time AI placement evaluations and loan advisories via <strong>OpenAI GPT OSS 120B</strong> on Groq LPUs.
+      </p>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Groq API Key</label>
+        <input type="password" id="groqApiKeyInput" placeholder="gsk_..." value="" class="w-full text-xs rounded-lg p-2.5">
+      </div>
+      <div id="apiKeyModalMsg" class="text-xs hidden"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeApiKeyModal()" class="px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 rounded-lg">Cancel</button>
+        <button onclick="saveGroqKey()" class="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-md">Save & Activate</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:5000/api';
+    let shapChartInstance = null;
+
+    const PRESETS = {
+      top_tier: {
+        course_type: 'Engineering', specialization: 'Computer Science', cgpa: 9.2, backlogs: 0,
+        year_of_study: '4', age: 22, gender: 'Female', internship_months: 6, internship_performance: 5,
+        skill_certifications: 4, projects: 5, extracurricular_score: 8, institute_tier: 'Tier1',
+        historical_placement_rate: 95, institute_avg_salary: 16.5, placement_cell_activity: 9,
+        recruiter_participation: 120, target_sector: 'IT', job_demand_index: 90,
+        region_job_density: 85, macroeconomic_index: 80, interview_pipeline: 4, mock_interviews: 6,
+        job_portal_activity: 8, aptitude_test_score: 92, resume_updates: 5
+      },
+      balanced: {
+        course_type: 'Engineering', specialization: 'Data Science / AI', cgpa: 7.6, backlogs: 0,
+        year_of_study: '4', age: 22, gender: 'Male', internship_months: 3, internship_performance: 3,
+        skill_certifications: 2, projects: 3, extracurricular_score: 6, institute_tier: 'Tier2',
+        historical_placement_rate: 72, institute_avg_salary: 7.5, placement_cell_activity: 7,
+        recruiter_participation: 65, target_sector: 'IT', job_demand_index: 78,
+        region_job_density: 70, macroeconomic_index: 75, interview_pipeline: 2, mock_interviews: 2,
+        job_portal_activity: 6, aptitude_test_score: 74, resume_updates: 3
+      },
+      management: {
+        course_type: 'Management', specialization: 'Finance', cgpa: 8.1, backlogs: 0,
+        year_of_study: '4', age: 23, gender: 'Female', internship_months: 4, internship_performance: 4,
+        skill_certifications: 3, projects: 4, extracurricular_score: 7, institute_tier: 'Tier2',
+        historical_placement_rate: 80, institute_avg_salary: 9.2, placement_cell_activity: 8,
+        recruiter_participation: 80, target_sector: 'BFSI', job_demand_index: 82,
+        region_job_density: 75, macroeconomic_index: 78, interview_pipeline: 3, mock_interviews: 4,
+        job_portal_activity: 7, aptitude_test_score: 85, resume_updates: 4
+      },
+      high_risk: {
+        course_type: 'Engineering', specialization: 'Mechanical', cgpa: 5.8, backlogs: 3,
+        year_of_study: '4', age: 23, gender: 'Male', internship_months: 0, internship_performance: 1,
+        skill_certifications: 0, projects: 1, extracurricular_score: 3, institute_tier: 'Tier3',
+        historical_placement_rate: 38, institute_avg_salary: 3.8, placement_cell_activity: 4,
+        recruiter_participation: 18, target_sector: 'Manufacturing', job_demand_index: 45,
+        region_job_density: 40, macroeconomic_index: 55, interview_pipeline: 0, mock_interviews: 0,
+        job_portal_activity: 3, aptitude_test_score: 48, resume_updates: 1
+      }
+    };
+
+    function loadPreset(key) {
+      if (!key || !PRESETS[key]) return;
+      const data = PRESETS[key];
+      for (const [id, val] of Object.entries(data)) {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      }
+    }
+
+    async function checkHealth() {
+      const badge = document.getElementById('statusBadge');
+      const text = document.getElementById('statusText');
+      try {
+        const res = await fetch(`${API_BASE}/health`);
+        const data = await res.json();
+        if (data.status === 'healthy') {
+          badge.className = 'flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20';
+          text.innerHTML = data.groq_configured ? 'Groq AI Active (GPT OSS 120B)' : 'API Ready (ML Engine)';
+          badge.querySelector('span').className = 'w-2 h-2 rounded-full bg-emerald-400';
+        } else {
+          text.innerHTML = 'Training Models (~10s)...';
+        }
+      } catch (err) {
+        badge.className = 'flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 text-rose-300 border border-rose-500/20';
+        text.innerHTML = 'Backend Offline';
+        badge.querySelector('span').className = 'w-2 h-2 rounded-full bg-rose-400';
+      }
+    }
+
+    async function handlePredict(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Analyzing with ML & Groq AI...</span>`;
+
+      const form = document.getElementById('studentForm');
+      const payload = {};
+      const inputs = form.querySelectorAll('input, select');
+      inputs.forEach(input => {
+        const id = input.id;
+        if (!id) return;
+        const val = input.value;
+        payload[id] = input.type === 'number' ? parseFloat(val) : val;
+      });
+
+      try {
+        const res = await fetch(`${API_BASE}/predict`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.error || 'Prediction request failed');
+        }
+
+        const data = await res.json();
+        renderResults(data);
+      } catch (err) {
+        alert('Prediction Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>Generate AI Placement & Risk Assessment</span>`;
+      }
+    }
+
+    function renderResults(data) {
+      document.getElementById('welcomePlaceholder').classList.add('hidden');
+      document.getElementById('resultsContainer').classList.remove('hidden');
+
+      document.getElementById('resTimeline').innerText = data.placement_timeline;
+      const prob = (data.class_probabilities[data.placement_timeline] * 100).toFixed(1);
+      document.getElementById('resTimelineProb').innerText = `Model Confidence: ${prob}%`;
+
+      document.getElementById('resSalary').innerText = data.salary_lpa.formatted;
+      document.getElementById('resSalaryRange').innerText = `Est. Range: ₹${data.salary_lpa.range_min} - ₹${data.salary_lpa.range_max} LPA`;
+
+      const riskBadge = document.getElementById('resRiskBadge');
+      const riskLevel = data.risk_assessment.level;
+      riskBadge.innerText = `${riskLevel.toUpperCase()} RISK`;
+      if (riskLevel === 'Low') {
+        riskBadge.className = 'text-sm font-extrabold px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+      } else if (riskLevel === 'Medium') {
+        riskBadge.className = 'text-sm font-extrabold px-3 py-1 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30';
+      } else if (riskLevel === 'Medium-High') {
+        riskBadge.className = 'text-sm font-extrabold px-3 py-1 rounded-lg bg-orange-500/20 text-orange-400 border border-orange-500/30';
+      } else {
+        riskBadge.className = 'text-sm font-extrabold px-3 py-1 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/30';
+      }
+      document.getElementById('resRiskScore').innerText = `Risk Index Score: ${data.risk_assessment.score_percent}%`;
+
+      const ai = data.ai_insights;
+      document.getElementById('resEngineBadge').innerText = ai.engine || 'Groq AI';
+      document.getElementById('resSummary').innerText = ai.summary;
+      document.getElementById('resLenderAlert').innerText = ai.lender_alert;
+
+      const strList = document.getElementById('resStrengths');
+      strList.innerHTML = (ai.strengths || []).map(s => `<li>${s}</li>`).join('');
+
+      const conList = document.getElementById('resConcerns');
+      conList.innerHTML = (ai.concerns || []).map(c => `<li>${c}</li>`).join('');
+
+      const recContainer = document.getElementById('resRecommendations');
+      recContainer.innerHTML = (ai.recommendations || []).map((r, idx) => 
+        `<div class="flex items-start gap-2.5 p-2.5 rounded-lg bg-slate-900/60 border border-indigo-500/15 text-xs text-slate-200">
+          <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-300 font-bold flex items-center justify-center shrink-0 text-[10px]">${idx + 1}</span>
+          <span>${r}</span>
+        </div>`
+      ).join('');
+
+      const probContainer = document.getElementById('probBarsContainer');
+      probContainer.innerHTML = '';
+      for (const [cls, p] of Object.entries(data.class_probabilities)) {
+        const pct = (p * 100).toFixed(1);
+        const isTarget = cls === data.placement_timeline;
+        probContainer.innerHTML += `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="${isTarget ? 'text-white font-bold' : 'text-slate-400'}">${cls}</span>
+              <span class="${isTarget ? 'text-indigo-300 font-bold' : 'text-slate-500'}">${pct}%</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+              <div class="${isTarget ? 'bg-indigo-500' : 'bg-slate-600'} h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      renderShapChart(data.shap_analysis.top_features);
+    }
+
+    function renderShapChart(features) {
+      const ctx = document.getElementById('shapChart').getContext('2d');
+      const labels = features.map(f => `${f.feature} (${f.value})`);
+      const values = features.map(f => f.impact);
+      const backgroundColors = values.map(v => v >= 0 ? 'rgba(16, 185, 129, 0.7)' : 'rgba(239, 68, 68, 0.7)');
+      const borderColors = values.map(v => v >= 0 ? '#10b981' : '#ef4444');
+
+      if (shapChartInstance) {
+        shapChartInstance.destroy();
+      }
+
+      shapChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'SHAP Impact Score',
+            data: values,
+            backgroundColor: backgroundColors,
+            borderColor: borderColors,
+            borderWidth: 1,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `Impact Score: ${ctx.parsed.x.toFixed(4)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#94a3b8', font: { size: 10 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: '#e2e8f0', font: { size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    function openApiKeyModal() {
+      document.getElementById('apiKeyModal').classList.remove('hidden');
+    }
+    function closeApiKeyModal() {
+      document.getElementById('apiKeyModal').classList.add('hidden');
+    }
+    async function saveGroqKey() {
+      const key = document.getElementById('groqApiKeyInput').value.trim();
+      const msg = document.getElementById('apiKeyModalMsg');
+      if (!key) return;
+
+      msg.className = 'text-xs text-indigo-400 block';
+      msg.innerText = 'Saving Groq API key...';
+
+      try {
+        const res = await fetch(`${API_BASE}/set-groq-key`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ api_key: key })
+        });
+        const data = await res.json();
+        msg.className = 'text-xs text-emerald-400 block';
+        msg.innerText = data.message || 'Key saved!';
+        setTimeout(() => {
+          closeApiKeyModal();
+          checkHealth();
+        }, 1000);
+      } catch (err) {
+        msg.className = 'text-xs text-rose-400 block';
+        msg.innerText = 'Error: ' + err.message;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkHealth();
+      setInterval(checkHealth, 6000);
+    });
+  </script>
+</body>
+</html>

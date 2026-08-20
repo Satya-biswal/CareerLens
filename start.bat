@@ -5,9 +5,24 @@ echo ║     CareerLens AI - Startup Script       ║
 echo ╚══════════════════════════════════════════╝
 echo.
 
-:: Check Python
+:: Check Python command (python or py)
+SET PYTHON_CMD=
 python --version >nul 2>&1
-IF ERRORLEVEL 1 (
+IF NOT ERRORLEVEL 1 (
+    SET PYTHON_CMD=python
+) ELSE (
+    py -3 --version >nul 2>&1
+    IF NOT ERRORLEVEL 1 (
+        SET PYTHON_CMD=py -3
+    ) ELSE (
+        py --version >nul 2>&1
+        IF NOT ERRORLEVEL 1 (
+            SET PYTHON_CMD=py
+        )
+    )
+)
+
+IF "%PYTHON_CMD%"=="" (
     echo [ERROR] Python is not installed or not in PATH.
     echo         Download from https://python.org
     pause & exit /b 1
@@ -15,8 +30,8 @@ IF ERRORLEVEL 1 (
 
 :: Create venv if needed
 IF NOT EXIST "backend\venv\" (
-    echo [INFO] Creating virtual environment...
-    python -m venv backend\venv
+    echo [INFO] Creating virtual environment with %PYTHON_CMD%...
+    %PYTHON_CMD% -m venv backend\venv
 )
 
 :: Activate venv
@@ -25,7 +40,7 @@ call backend\venv\Scripts\activate.bat
 :: Install dependencies
 echo [INFO] Installing dependencies (first run may take a minute)...
 pip install -q --upgrade pip
-pip install -q -r backend\requirements.txt
+pip install -r backend\requirements.txt
 
 echo.
 echo [INFO] Dependencies ready!
@@ -42,7 +57,7 @@ IF NOT "%GEMINI_KEY%"=="" (
 
 echo.
 echo [INFO] Starting Flask backend on http://localhost:5000
-echo        First run trains ML models - may take ~30 seconds
+echo        First run trains ML models - may take ~10-30 seconds
 echo.
 
 :: Start backend
